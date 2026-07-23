@@ -1,4 +1,4 @@
-FROM node:22-bookworm AS app-builder
+FROM node:22.22.1-bookworm AS app-builder
 ARG VERDACCIO_URL=http://host.docker.internal:10104/
 ARG APPEND_PRESET_LOCAL_PLUGINS
 ARG BEFORE_PACK_NOCOBASE="ls -l"
@@ -56,7 +56,7 @@ RUN chmod +x /usr/local/bin/cleanup-node-modules.sh && \
 FROM scratch AS app-artifact
 COPY --from=app-builder /nocobase.tar.gz /nocobase.tar.gz
 
-FROM node:22-bookworm-slim AS docs-archive
+FROM node:22.22.1-bookworm-slim AS docs-archive
 ARG INCLUDE_DOCS_ARCHIVE=1
 RUN mkdir -p /out
 COPY dist.tar.gz /tmp/dist.tar.gz
@@ -67,7 +67,7 @@ RUN if [ "$INCLUDE_DOCS_ARCHIVE" = "1" ]; then \
 
 FROM mysql:8.0.39 AS mysql-client-assets
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:22.22.1-bookworm-slim AS runtime
 ARG COMMIT_HASH
 ARG INCLUDE_DOCS_ARCHIVE=1
 ARG INSTALL_POSTGRES_16_CLIENT=1
@@ -148,5 +148,11 @@ RUN ln -sf /app/nocobase/node_modules/.bin/nb /usr/local/bin/nb && \
 
 COPY ./docker/nocobase/docker-entrypoint.sh /app/
 RUN chmod +x /app/docker-entrypoint.sh
+
+# The gateway matches any path ending in /__health_check and returns 200 only
+# once the main application reports status "running", so this doubles as a
+# readiness probe. First install/upgrade can take several minutes.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=5 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.APP_PORT||13000)+'/api/__health_check').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 CMD ["/app/docker-entrypoint.sh"]

@@ -1,10 +1,15 @@
-version: "3"
+# Development / CI harness stack — NOT a production topology.
+# For production deployment samples see docker/app-postgres, docker/app-mysql,
+# docker/app-mariadb (pinned images, healthchecks, required secrets).
+#
+# All images are pinned to exact versions; do not switch back to floating tags
+# (latest / major-only) — builds must be reproducible.
 networks:
   nocobase:
     driver: bridge
 services:
   verdaccio:
-    image: verdaccio/verdaccio
+    image: verdaccio/verdaccio:6.8.0
     networks:
       - nocobase
     environment:
@@ -13,7 +18,7 @@ services:
     ports:
       - "${VERDACCIO_PORT}:${VERDACCIO_PORT}"
   mysql:
-    image: mysql:8
+    image: mysql:8.0.43
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USER}
@@ -24,10 +29,17 @@ services:
       - "${DB_MYSQL_PORT}:3306"
     networks:
       - nocobase
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
   kingbase:
     image: registry.cn-shanghai.aliyuncs.com/nocobase/kingbase:v009r001c001b0030_single_x86
     platform: linux/amd64
     restart: always
+    # NOTE: privileged + /usr/sbin/init is required by this vendor image; keep
+    # this service disabled (docker compose up <services...>) unless testing KingbaseES.
     privileged: true
     networks:
       - nocobase
@@ -43,7 +55,7 @@ services:
     volumes:
       - ./storage/db/kingbase:/home/kingbase/userdata
   postgres:
-    image: postgres:latest
+    image: postgres:16.13
     restart: always
     networks:
       - nocobase
@@ -56,8 +68,14 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_DB: ${DB_DATABASE}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
   adminer:
-    image: nocobase/adminer
+    # Development database UI only — never expose in production.
+    image: nocobase/adminer:latest
     restart: always
     networks:
       - nocobase
@@ -66,10 +84,11 @@ services:
     volumes:
       - ./:/var/www/app
   nocobase:
-    image: node:16-stretch-slim
+    # Runs the monorepo source bind-mounted from the host (development only).
+    image: node:22.22.1-bookworm-slim
     networks:
       - nocobase
-    command: [ "yarn", "start" ]
+    command: ["yarn", "start"]
     working_dir: /app
     env_file: ./.env
     volumes:

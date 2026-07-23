@@ -1,37 +1,61 @@
-version: "3"
+# Production sample: NocoBase + MySQL.
+#
+# Security requirements:
+#   - No secrets are hardcoded here. Create a .env file next to this compose file
+#     (or export the variables) before `docker compose up -d`:
+#       APP_KEY=<long random string, e.g. `openssl rand -hex 32`>
+#       ENCRYPTION_FIELD_KEY=<long random string>
+#       DB_PASSWORD=<database password>
+#       DB_ROOT_PASSWORD=<separate root password>
+#   - The application connects as the least-privileged DB_USER (not root).
+#   - Images are pinned to exact versions. Never use floating tags (latest/major-only)
+#     in production; upgrades must be explicit and tested.
 networks:
   nocobase:
     driver: bridge
 services:
   app:
-    image: nocobase/nocobase:latest
+    image: nocobase/nocobase:2.1.29
+    restart: always
     networks:
       - nocobase
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     environment:
-      - APP_KEY=your-secret-key # Replace it with your own app key
-      - ENCRYPTION_FIELD_KEY=your-secret-key # Replace it with your own app key
+      - APP_KEY=${APP_KEY:?APP_KEY must be set (e.g. `openssl rand -hex 32`)}
+      - ENCRYPTION_FIELD_KEY=${ENCRYPTION_FIELD_KEY:?ENCRYPTION_FIELD_KEY must be set}
       - DB_DIALECT=mysql
       - DB_HOST=mysql
-      - DB_DATABASE=nocobase
-      - DB_USER=root
-      - DB_PASSWORD=nocobase
-      - DB_TIMEZONE=+08:00
+      - DB_DATABASE=${DB_DATABASE:-nocobase}
+      - DB_USER=${DB_USER:-nocobase}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set}
+      - DB_TIMEZONE=${DB_TIMEZONE:-+00:00}
     volumes:
       - ./storage:/app/nocobase/storage
     ports:
       - "13000:80"
     init: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:80/api/__health_check').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      start_period: 300s
+      retries: 5
   mysql:
-    image: mysql:latest
-    environment:
-      MYSQL_DATABASE: nocobase
-      MYSQL_USER: nocobase
-      MYSQL_PASSWORD: nocobase
-      MYSQL_ROOT_PASSWORD: nocobase
+    image: mysql:8.0.43
     restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-nocobase}
+      MYSQL_USER: ${DB_USER:-nocobase}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set}
     volumes:
       - ./storage/db/mysql:/var/lib/mysql
     networks:
       - nocobase
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

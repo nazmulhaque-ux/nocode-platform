@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS builder
+FROM node:22.22.1-bookworm-slim AS builder
 
 ARG CNA_VERSION
 ARG VERDACCIO_URL=https://registry.npmjs.org/
@@ -17,7 +17,7 @@ COPY cleanup-node-modules.sh /usr/local/bin/cleanup-node-modules.sh
 RUN chmod +x /usr/local/bin/cleanup-node-modules.sh \
   && cleanup-node-modules.sh /app/my-nocobase-app
 
-FROM node:22-bookworm-slim
+FROM node:22.22.1-bookworm-slim
 
 ARG INSTALL_NGINX=1
 ARG NGINX_VERSION=1.30.1-1~bookworm
@@ -53,5 +53,11 @@ COPY --from=builder /app/my-nocobase-app/ /app/nocobase/
 COPY docker-entrypoint.sh /app/
 
 RUN ln -sf /app/nocobase/node_modules/.bin/nb /usr/local/bin/nb
+
+# The gateway matches any path ending in /__health_check and returns 200 only
+# once the main application reports status "running", so this doubles as a
+# readiness probe. First install/upgrade can take several minutes.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=300s --retries=5 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.APP_PORT||13000)+'/api/__health_check').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 CMD ["/app/docker-entrypoint.sh"]

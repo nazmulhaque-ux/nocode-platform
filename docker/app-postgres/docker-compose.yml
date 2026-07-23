@@ -1,36 +1,62 @@
-version: "3"
+# Production sample: NocoBase + PostgreSQL.
+#
+# Security requirements:
+#   - No secrets are hardcoded here. Create a .env file next to this compose file
+#     (or export the variables) before `docker compose up -d`:
+#       APP_KEY=<long random string, e.g. `openssl rand -hex 32`>
+#       ENCRYPTION_FIELD_KEY=<long random string>
+#       DB_PASSWORD=<database password>
+#   - Images are pinned to exact versions. Never use floating tags (latest/major-only)
+#     in production; upgrades must be explicit and tested.
+#
+# NOTE for existing installations: earlier revisions of this file used postgres:10
+# (end-of-life since 2022). A postgres 16 container cannot open a postgres 10 data
+# volume — migrate with pg_dump/pg_restore (or pg_upgrade) before switching.
 networks:
   nocobase:
     driver: bridge
 services:
   app:
-    image: nocobase/nocobase:latest
+    image: nocobase/nocobase:2.1.29
+    restart: always
     networks:
       - nocobase
     environment:
-      - APP_KEY=your-secret-key # Replace it with your own app key
-      - ENCRYPTION_FIELD_KEY=your-secret-key # Replace it with your own app key
+      - APP_KEY=${APP_KEY:?APP_KEY must be set (e.g. `openssl rand -hex 32`)}
+      - ENCRYPTION_FIELD_KEY=${ENCRYPTION_FIELD_KEY:?ENCRYPTION_FIELD_KEY must be set}
       - DB_DIALECT=postgres
       - DB_HOST=postgres
-      - DB_DATABASE=nocobase
-      - DB_USER=nocobase
-      - DB_PASSWORD=nocobase
+      - DB_DATABASE=${DB_DATABASE:-nocobase}
+      - DB_USER=${DB_USER:-nocobase}
+      - DB_PASSWORD=${DB_PASSWORD:?DB_PASSWORD must be set}
     volumes:
       - ./storage:/app/nocobase/storage
     ports:
       - "13000:80"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     init: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:80/api/__health_check').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      start_period: 300s
+      retries: 5
   postgres:
-    image: postgres:10
+    image: postgres:16.13
     restart: always
     command: postgres -c wal_level=logical
     environment:
-      POSTGRES_USER: nocobase
-      POSTGRES_DB: nocobase
-      POSTGRES_PASSWORD: nocobase
+      POSTGRES_USER: ${DB_USER:-nocobase}
+      POSTGRES_DB: ${DB_DATABASE:-nocobase}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
     volumes:
       - ./storage/db/postgres:/var/lib/postgresql/data
     networks:
       - nocobase
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

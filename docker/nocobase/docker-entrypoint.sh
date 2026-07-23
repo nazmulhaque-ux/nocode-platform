@@ -151,6 +151,12 @@ if [ -d "/app/nocobase/storage/scripts" ]; then
   done
 fi
 
+# With no extra arguments, exec the app so it becomes PID 1's direct child and
+# receives SIGTERM for graceful shutdown (the gateway handles SIGTERM/SIGINT).
+if [ "$#" -eq 0 ]; then
+  cd /app/nocobase && exec yarn start --quickstart
+fi
+
 cd /app/nocobase && yarn start --quickstart
 
 # Run command with node if the first argument contains a "-" or is not a system command. The last

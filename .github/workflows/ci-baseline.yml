@@ -1,0 +1,67 @@
+# Triggers a fast, dependable signal on every push to the enterprise
+# platform branches: dependency install, lint on changed files and core
+# server unit tests (run sequentially — server tests must not run in
+# parallel, see AGENTS.md).
+name: CI baseline (enterprise platform)
+
+on:
+  push:
+    branches:
+      - 'claude/**'
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install-lint-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --network-timeout 600000
+
+      - name: Install sqlite3 for server tests (not saved to manifest)
+        run: yarn add sqlite3 --no-save -W --network-timeout 600000
+
+      - name: Restore manifests mutated by yarn add
+        run: git checkout -- package.json yarn.lock
+
+      - name: Prepare test environment
+        run: cp .env.test.example .env.test
+
+      - name: Lint (changed files against merge base)
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
+            echo "No usable base commit; skipping incremental lint."
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only --diff-filter=ACMR "$BASE"...HEAD -- '*.ts' '*.tsx' | head -200)
+          if [ -z "$CHANGED" ]; then
+            echo "No TypeScript changes to lint."
+            exit 0
+          fi
+          echo "$CHANGED" | xargs yarn eslint --no-error-on-unmatched-pattern
+
+      - name: Core server unit tests (sequential)
+        run: |
+          yarn test packages/core/database/src/__tests__/database.test.ts --run
+          yarn test packages/core/acl/src/__tests__/acl.test.ts --run
+          yarn test packages/core/auth/src/__tests__/auth-manager.test.ts --run
+          yarn test packages/core/auth/src/__tests__/base-auth.test.ts --run
+          yarn test packages/core/auth/src/__tests__/middleware.test.ts --run
+
+      - name: Platform registry plugin tests
+        run: yarn test packages/plugins/@nocobase/plugin-platform-registry/src/server/__tests__/platform-registry.test.ts --run

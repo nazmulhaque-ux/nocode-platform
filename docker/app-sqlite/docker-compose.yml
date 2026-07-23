@@ -1,15 +1,29 @@
-version: "3"
+# SQLite sample — LOCAL DEVELOPMENT AND EVALUATION ONLY.
+# SQLite is not supported for production deployments; use the PostgreSQL or
+# MySQL/MariaDB samples instead.
+#
+# No secrets are hardcoded here. Create a .env file next to this compose file
+# (or export the variables) before `docker compose up -d`:
+#   APP_KEY=<long random string, e.g. `openssl rand -hex 32`>
 networks:
   nocobase:
     driver: bridge
 services:
   app:
-    image: nocobase/nocobase:latest
+    image: nocobase/nocobase:2.1.29
+    restart: always
     networks:
       - nocobase
     environment:
-      - APP_KEY=your-secret-key # Replace it with your own app key
+      - APP_KEY=${APP_KEY:?APP_KEY must be set (e.g. `openssl rand -hex 32`)}
     volumes:
       - ./storage:/app/nocobase/storage
     ports:
       - "13000:80"
+    init: true
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:80/api/__health_check').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      start_period: 300s
+      retries: 5
