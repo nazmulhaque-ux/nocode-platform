@@ -1,0 +1,13 @@
+{
+  "version": "2.1.29",
+  "npmClient": "yarn",
+  "useWorkspaces": true,
+  "npmClientArgs": ["--ignore-engines"],
+  "command": {
+    "version": {
+      "forcePublish": true,
+      "exact": true,
+      "message": "chore(versions): 😊 publish %s"
+    }
+  }
+}

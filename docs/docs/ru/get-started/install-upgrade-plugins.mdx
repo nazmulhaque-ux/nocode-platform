@@ -1,0 +1,95 @@
+---
+title: 'Установка и обновление плагинов'
+description: 'Быстрый старт NocoBase: установка и обновление плагинов'
+keywords: 'install,upgrade,plugins,NocoBase'
+---
+
+# Установка и обновление плагинов
+
+## Встроенные плагины
+
+Встроенные плагины NocoBase автоматически обновляются вместе с версией ядра и не требуют ручных действий.
+
+## Коммерческие плагины
+
+Подробные способы активации и обновления см. в разделе: [Активация и обновление коммерческих плагинов](../api/cli/license/index.md)
+
+## Сторонние плагины
+
+### Установка плагинов через командную строку
+
+```bash
+yarn pm pull https://github.com/nocobase/plugin-auth-cas/releases/download/v1.4.0/plugin-auth-cas-1.4.0.tgz
+yarn pm pull /your/path/plugin-auth-cas-1.4.0.tgz
+```
+
+Если этот плагин уже установлен в приложении и его нужно обновить, выполните:
+
+```bash
+yarn nocobase upgrade --skip-code-update
+```
+
+### Загрузка и распаковка вручную
+
+Сначала скачайте пакет плагина локально, затем вручную загрузите и распакуйте его в каталог `./storage/plugins`. Если плагин уже включён, после загрузки и распаковки выполните следующую команду, чтобы завершить обновление плагина.
+
+> ⚠️ **Примечание**: Чтобы избежать проблем с кэшем, перед выполнением убедитесь, что приложение NocoBase остановлено.
+
+```bash
+yarn nocobase upgrade --skip-code-update
+```
+
+### Правильный способ распаковки плагина
+
+В следующем примере показано, как правильно распаковать пакет плагина в указанный каталог:
+
+```bash
+mkdir -p /my-nocobase/storage/plugins/@nocobase/plugin-auth-cas && \
+  tar -xvzf /downloads/plugin-auth-cas-1.4.0.tgz \
+  -C /my-nocobase/storage/plugins/@nocobase/plugin-auth-cas \
+  --strip-components=1
+```
+
+Эта команда распакует плагин в указанный каталог и не создаст лишний уровень каталога `package`.
+
+```bash
+/my-nocobase/storage/plugins/@nocobase/plugin-auth-cas
+```
+
+### Пример правильной структуры каталогов
+
+```bash
+./plugin-auth-cas/dist/server/migrations/20240425200816-change-locale-module.js
+./plugin-auth-cas/dist/server/auth.js
+./plugin-auth-cas/client.js
+./plugin-auth-cas/dist/constants.js
+./plugin-auth-cas/dist/externalVersion.js
+./plugin-auth-cas/dist/client/index.js
+./plugin-auth-cas/dist/index.js
+./plugin-auth-cas/dist/server/index.js
+./plugin-auth-cas/dist/server/actions/login.js
+./plugin-auth-cas/dist/server/plugin.js
+./plugin-auth-cas/server.js
+./plugin-auth-cas/dist/server/actions/service.js
+./plugin-auth-cas/dist/locale/en-US.json
+./plugin-auth-cas/dist/locale/ko_KR.json
+./plugin-auth-cas/package.json
+./plugin-auth-cas/dist/locale/zh-CN.json
+./plugin-auth-cas/README.md
+./plugin-auth-cas/README.zh-CN.md
+./plugin-auth-cas/dist/server/migrations/20240425200816-change-locale-module.d.ts
+./plugin-auth-cas/dist/server/auth.d.ts
+./plugin-auth-cas/client.d.ts
+./plugin-auth-cas/dist/constants.d.ts
+./plugin-auth-cas/dist/client/index.d.ts
+./plugin-auth-cas/dist/client/locale/index.d.ts
+./plugin-auth-cas/dist/index.d.ts
+./plugin-auth-cas/dist/server/index.d.ts
+./plugin-auth-cas/dist/server/actions/login.d.ts
+./plugin-auth-cas/dist/client/Options.d.ts
+./plugin-auth-cas/dist/server/plugin.d.ts
+./plugin-auth-cas/server.d.ts
+./plugin-auth-cas/dist/server/actions/service.d.ts
+./plugin-auth-cas/dist/client/SigninPage.d.ts
+./plugin-auth-cas/LICENSE.txt
+```

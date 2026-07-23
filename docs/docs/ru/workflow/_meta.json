@@ -1,0 +1,360 @@
+[
+  {
+    "type": "section-header",
+    "label": "Workflow"
+  },
+  {
+    "type": "custom-link",
+    "label": "Обзор",
+    "link": "/workflow/"
+  },
+  {
+    "type": "custom-link",
+    "label": "Быстрый старт",
+    "link": "/workflow/getting-started"
+  },
+  {
+    "type": "custom-link",
+    "label": "Триггеры",
+    "collapsed": true,
+    "items": [
+      {
+        "type": "custom-link",
+        "label": "Обзор",
+        "link": "/workflow/triggers/"
+      },
+      {
+        "type": "custom-link",
+        "label": "Событие коллекции",
+        "link": "/workflow/triggers/collection"
+      },
+      {
+        "type": "custom-link",
+        "label": "Запланированная задача",
+        "link": "/workflow/triggers/schedule"
+      },
+      {
+        "type": "custom-link",
+        "label": "Событие до действия",
+        "link": "/workflow/triggers/pre-action"
+      },
+      {
+        "type": "custom-link",
+        "label": "Событие после действия",
+        "link": "/workflow/triggers/post-action"
+      },
+      {
+        "type": "custom-link",
+        "label": "Событие пользовательского действия",
+        "link": "/workflow/triggers/custom-action"
+      },
+      {
+        "type": "custom-link",
+        "label": "Согласование",
+        "link": "/workflow/triggers/approval"
+      },
+      {
+        "type": "custom-link",
+        "label": "Webhook",
+        "link": "/workflow/triggers/webhook"
+      }
+    ]
+  },
+  {
+    "type": "custom-link",
+    "label": "Узлы",
+    "collapsed": true,
+    "items": [
+      {
+        "type": "custom-link",
+        "label": "Обзор",
+        "link": "/workflow/nodes/"
+      },
+      {
+        "type": "custom-link",
+        "label": "Искусственный интеллект",
+        "items": [
+          {
+            "type": "custom-link",
+            "label": "Узел LLM",
+            "items": [
+              {
+                "type": "custom-link",
+                "label": "Текстовый чат",
+                "link": "/ai-employees/workflow/nodes/llm/chat"
+              },
+              {
+                "type": "custom-link",
+                "label": "Мультимодальный чат",
+                "link": "/ai-employees/workflow/nodes/llm/multimodal-chat"
+              },
+              {
+                "type": "custom-link",
+                "label": "Структурированный вывод",
+                "link": "/ai-employees/workflow/nodes/llm/structured-output"
+              }
+            ]
+          },
+          {
+            "type": "custom-link",
+            "label": "Узел AI-сотрудника",
+            "items": [
+              {
+                "type": "custom-link",
+                "label": "Настройка узла",
+                "link": "/ai-employees/workflow/nodes/employee/configuration"
+              },
+              {
+                "type": "custom-link",
+                "label": "Согласование узла",
+                "link": "/ai-employees/workflow/nodes/employee/approval"
+              }
+            ]
+          },
+          {
+            "type": "custom-link",
+            "label": "База знаний AI",
+            "items": [
+              {
+                "type": "custom-link",
+                "label": "Обзор",
+                "link": "/ai-employees/workflow/nodes/knowledge/"
+              },
+              {
+                "type": "custom-link",
+                "label": "Создать документ",
+                "link": "/ai-employees/workflow/nodes/knowledge/create-document"
+              },
+              {
+                "type": "custom-link",
+                "label": "Обновить документ",
+                "link": "/ai-employees/workflow/nodes/knowledge/update-document"
+              },
+              {
+                "type": "custom-link",
+                "label": "Удалить документ",
+                "link": "/ai-employees/workflow/nodes/knowledge/delete-document"
+              },
+              {
+                "type": "custom-link",
+                "label": "Поиск документов",
+                "link": "/ai-employees/workflow/nodes/knowledge/retrieve-document"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "section-header",
+        "label": "Управление потоком",
+        "items": [
+          {
+            "type": "custom-link",
+            "label": "Условие",
+            "link": "/workflow/nodes/condition"
+          },
+          {
+            "type": "custom-link",
+            "label": "Ветвление по нескольким условиям",
+            "link": "/workflow/nodes/multi-conditions"
+          },
+          {
+            "type": "custom-link",
+            "label": "Цикл",
+            "link": "/workflow/nodes/loop"
+          },
+          {
+            "type": "custom-link",
+            "label": "Переменные",
+            "link": "/workflow/nodes/variable"
+          },
+          {
+            "type": "custom-link",
+            "label": "Параллельное ветвление",
+            "link": "/workflow/nodes/parallel"
+          },
+          {
+            "type": "custom-link",
+            "label": "Вызов рабочего процесса",
+            "link": "/workflow/nodes/subflow"
+          },
+          {
+            "type": "custom-link",
+            "label": "Вывод потока",
+            "link": "/workflow/nodes/output"
+          },
+          {
+            "type": "custom-link",
+            "label": "Сопоставление переменных JSON",
+            "link": "/workflow/nodes/json-variable-mapping"
+          },
+          {
+            "type": "custom-link",
+            "label": "Задержка",
+            "link": "/workflow/nodes/delay"
+          },
+          {
+            "type": "custom-link",
+            "label": "Конец",
+            "link": "/workflow/nodes/end"
+          }
+        ]
+      },
+      {
+        "type": "section-header",
+        "label": "Вычисления",
+        "items": [
+          {
+            "type": "custom-link",
+            "label": "Вычисление",
+            "link": "/workflow/nodes/calculation"
+          },
+          {
+            "type": "custom-link",
+            "label": "Вычисление даты",
+            "link": "/workflow/nodes/date-calculation"
+          },
+          {
+            "type": "custom-link",
+            "label": "Вычисление JSON",
+            "link": "/workflow/nodes/json-query"
+          }
+        ]
+      },
+      {
+        "type": "section-header",
+        "label": "Операции с данными",
+        "items": [
+          {
+            "type": "custom-link",
+            "label": "Создание данных",
+            "link": "/workflow/nodes/create"
+          },
+          {
+            "type": "custom-link",
+            "label": "Обновление данных",
+            "link": "/workflow/nodes/update"
+          },
+          {
+            "type": "custom-link",
+            "label": "Запрос данных",
+            "link": "/workflow/nodes/query"
+          },
+          {
+            "type": "custom-link",
+            "label": "Удаление данных",
+            "link": "/workflow/nodes/destroy"
+          },
+          {
+            "type": "custom-link",
+            "label": "Операция SQL",
+            "link": "/workflow/nodes/sql"
+          }
+        ]
+      },
+      {
+        "type": "custom-link",
+        "label": "Ручная обработка",
+        "items": [
+          {
+            "type": "custom-link",
+            "label": "Ручная обработка",
+            "link": "/workflow/nodes/manual"
+          },
+          {
+            "type": "custom-link",
+            "label": "Согласование",
+            "link": "/workflow/nodes/approval"
+          },
+          {
+            "type": "custom-link",
+            "label": "Копия (CC)",
+            "link": "/workflow/nodes/cc"
+          }
+        ]
+      },
+      {
+        "type": "custom-link",
+        "label": "Расширенные типы",
+        "items": [
+          {
+            "type": "custom-link",
+            "label": "HTTP-запрос",
+            "link": "/workflow/nodes/request"
+          },
+          {
+            "type": "custom-link",
+            "label": "JavaScript-скрипт",
+            "link": "/workflow/nodes/javascript"
+          },
+          {
+            "type": "custom-link",
+            "label": "Уведомление",
+            "link": "/notification-manager/#工作流通知节点"
+          },
+          {
+            "type": "custom-link",
+            "label": "Отправка почты",
+            "link": "/workflow/nodes/mailer"
+          },
+          {
+            "type": "custom-link",
+            "label": "Ответ",
+            "link": "/workflow/nodes/response"
+          },
+          {
+            "type": "custom-link",
+            "label": "Сообщение ответа",
+            "link": "/workflow/nodes/response-message"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "custom-link",
+    "label": "Переменные",
+    "link": "/workflow/advanced/variables"
+  },
+  {
+    "type": "custom-link",
+    "label": "История выполнения",
+    "link": "/workflow/advanced/executions"
+  },
+  {
+    "type": "custom-link",
+    "label": "Управление версиями",
+    "link": "/workflow/advanced/revisions"
+  },
+  {
+    "type": "custom-link",
+    "label": "Расширенные параметры",
+    "link": "/workflow/advanced/options"
+  },
+  {
+    "type": "custom-link",
+    "label": "Разработка расширений",
+    "items": [
+      {
+        "type": "custom-link",
+        "label": "Обзор",
+        "link": "/workflow/development/"
+      },
+      {
+        "type": "custom-link",
+        "label": "Расширение типов триггеров",
+        "link": "/workflow/development/trigger"
+      },
+      {
+        "type": "custom-link",
+        "label": "Расширение типов узлов",
+        "link": "/workflow/development/node"
+      },
+      {
+        "type": "custom-link",
+        "label": "Справочник API",
+        "link": "/workflow/development/api"
+      }
+    ]
+  }
+]

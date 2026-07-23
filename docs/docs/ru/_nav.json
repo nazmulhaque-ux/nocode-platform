@@ -1,0 +1,34 @@
+[
+  {
+    "text": "Начало",
+    "link": "/ai/how-nocobase-works"
+  },
+  {
+    "text": "AI",
+    "link": "/ai/"
+  },
+  {
+    "text": "Учебники",
+    "link": "/tutorials/"
+  },
+  {
+    "text": "Руководство",
+    "link": "/guide/"
+  },
+  {
+    "text": "Разработка",
+    "link": "/development/"
+  },
+  {
+    "text": "Плагины",
+    "link": "/plugins"
+  },
+  {
+    "text": "API",
+    "link": "/api"
+  },
+  {
+    "text": "Главная",
+    "link": "https://www.nocobase.com/ru/"
+  }
+]
