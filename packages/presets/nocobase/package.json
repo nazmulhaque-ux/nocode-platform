@@ -73,6 +73,7 @@
     "@nocobase/plugin-notification-email": "2.1.29",
     "@nocobase/plugin-notification-in-app-message": "2.1.29",
     "@nocobase/plugin-notification-manager": "2.1.29",
+    "@nocobase/plugin-platform-registry": "2.1.29",
     "@nocobase/plugin-public-forms": "2.1.29",
     "@nocobase/plugin-system-settings": "2.1.29",
     "@nocobase/plugin-text-copy": "2.1.29",

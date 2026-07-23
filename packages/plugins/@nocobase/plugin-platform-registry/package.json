@@ -1,0 +1,22 @@
+{
+  "name": "@nocobase/plugin-platform-registry",
+  "displayName": "Platform: registry",
+  "displayName.ar-SA": "المنصة: السجل",
+  "displayName.zh-CN": "平台：注册中心",
+  "description": "Governed hierarchy of organizations, workspaces, applications, environments and releases — the control-plane registry of the enterprise platform (ADR-0003).",
+  "description.ar-SA": "تسلسل هرمي مُدار للمؤسسات ومساحات العمل والتطبيقات والبيئات والإصدارات — سجل مستوى التحكم لمنصة المؤسسة.",
+  "description.zh-CN": "组织、工作区、应用、环境与发布的受治理层级——企业平台控制面的注册中心（ADR-0003）。",
+  "version": "2.1.29",
+  "license": "AGPL-3.0",
+  "main": "./dist/server/index.js",
+  "keywords": [
+    "System management"
+  ],
+  "peerDependencies": {
+    "@nocobase/actions": "2.x",
+    "@nocobase/database": "2.x",
+    "@nocobase/server": "2.x",
+    "@nocobase/test": "2.x",
+    "@nocobase/utils": "2.x"
+  }
+}
