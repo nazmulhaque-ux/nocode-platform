@@ -22,10 +22,14 @@ rest are scheduled in `05-implementation-backlog.md`.
 3. **Multi-tenancy demo plugin must not be used as a tenancy boundary.**
    `plugin-multi-app-manager` states this itself. Any multi-tenant offering
    before the Phase 2 tenancy model ships is unsafe.
-4. **No durable audit trail.** Core `AuditManager` has no persistent logger in
-   this tree; the deprecated `plugin-audit-logs` writes mutable rows. Fix:
-   implement an append-only audit store plugin with hash chaining and
-   retention (Phase 2).
+4. **No durable audit trail.** **RESOLVED.** New `plugin-audit-trail`
+   implements a durable `AuditLogger` for the core `AuditManager`: append-only,
+   SHA-256 hash-chained records (deletion/reorder/modification detectable),
+   lock-serialized appends (multi-instance safe with a Redis lock adapter),
+   ORM-level append-only enforcement, read-only ACL, `verify()` chain check and
+   `pruneOlderThan()` retention. Registered in the preset (does not override an
+   existing commercial logger). 10 tests incl. direct-DB tamper and deletion
+   detection.
 5. **EOL / floating container images & hardcoded sample secrets.** **Fixed**:
    Node 16→22.22.1 pinned, postgres:10→16.13, mysql/mariadb/nocobase images
    pinned, `${VAR:?}` required secrets, healthchecks added, least-privilege DB

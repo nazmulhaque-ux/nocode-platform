@@ -1,0 +1,22 @@
+{
+  "name": "@nocobase/plugin-audit-trail",
+  "displayName": "Audit trail (tamper-evident)",
+  "displayName.ar-SA": "سجل التدقيق (مقاوم للتلاعب)",
+  "displayName.zh-CN": "审计追踪（防篡改）",
+  "description": "Durable, append-only, hash-chained audit log for the core AuditManager. Provides tamper-evident storage, chain verification and retention.",
+  "description.ar-SA": "سجل تدقيق دائم للإلحاق فقط ومسلسل بالتجزئة لمدير التدقيق الأساسي، يوفر تخزينًا مقاومًا للتلاعب والتحقق من السلسلة والاحتفاظ.",
+  "description.zh-CN": "为核心审计管理器提供持久、仅追加、哈希链式的审计日志，具备防篡改存储、链校验与留存能力。",
+  "version": "2.1.29",
+  "license": "AGPL-3.0",
+  "main": "./dist/server/index.js",
+  "keywords": [
+    "Logging and auditing"
+  ],
+  "peerDependencies": {
+    "@nocobase/actions": "2.x",
+    "@nocobase/database": "2.x",
+    "@nocobase/server": "2.x",
+    "@nocobase/test": "2.x",
+    "@nocobase/utils": "2.x"
+  }
+}

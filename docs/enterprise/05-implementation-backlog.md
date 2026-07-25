@@ -25,7 +25,7 @@ error handling + audit + i18n + tests + docs + deployment compatibility).
 - [x] Auth hardening: login rate limiting + lockout (P0 #1). **Done** — per-account/per-IP throttle + lockout in `plugin-auth`, cache-counter backed, env-tunable, 9 tests.
 - [ ] Auth hardening (remaining): API-key max TTL/rotation (P1 #8), password policy.
 - [x] SSRF default-deny for private ranges in workflow HTTP node (P0 #2). **Done** — `SERVER_REQUEST_BLOCK_PRIVATE` opt-in in `@nocobase/utils` serverRequest, incl. DNS-rebinding; 11 tests.
-- [ ] Durable append-only audit logger plugin for `AuditManager` (P0 #4).
+- [x] Durable append-only audit logger plugin for `AuditManager` (P0 #4). **Done** — `plugin-audit-trail`: hash-chained, tamper-evident, verify + retention, 10 tests.
 - [ ] Tenant manager per ADR-0004 with isolation test suite (P0 #3).
 - [ ] Security headers middleware (CSP report-only, HSTS).
 - [ ] SAML / OIDC-client / LDAP auth providers.

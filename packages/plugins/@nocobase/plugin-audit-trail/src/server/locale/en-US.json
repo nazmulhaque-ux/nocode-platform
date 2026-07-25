@@ -1,0 +1,6 @@
+{
+  "Audit trail": "Audit trail",
+  "The audit trail is append-only; records cannot be modified or deleted through the API.": "The audit trail is append-only; records cannot be modified or deleted through the API.",
+  "Audit trail integrity verified": "Audit trail integrity verified",
+  "Audit trail integrity check failed": "Audit trail integrity check failed"
+}

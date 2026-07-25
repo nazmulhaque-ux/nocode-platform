@@ -1,0 +1,6 @@
+{
+  "Audit trail": "سجل التدقيق",
+  "The audit trail is append-only; records cannot be modified or deleted through the API.": "سجل التدقيق للإلحاق فقط؛ لا يمكن تعديل السجلات أو حذفها عبر الواجهة البرمجية.",
+  "Audit trail integrity verified": "تم التحقق من سلامة سجل التدقيق",
+  "Audit trail integrity check failed": "فشل التحقق من سلامة سجل التدقيق"
+}

@@ -1,0 +1,6 @@
+{
+  "Audit trail": "审计追踪",
+  "The audit trail is append-only; records cannot be modified or deleted through the API.": "审计追踪仅支持追加；无法通过 API 修改或删除记录。",
+  "Audit trail integrity verified": "审计追踪完整性校验通过",
+  "Audit trail integrity check failed": "审计追踪完整性校验失败"
+}
