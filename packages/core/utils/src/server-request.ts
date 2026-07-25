@@ -25,6 +25,17 @@
  * When not set, all requests are allowed (preserves existing behaviour).
  * When set, only requests whose host matches an entry are permitted.
  *
+ * Independently, set SERVER_REQUEST_BLOCK_PRIVATE to a truthy value
+ * (on/true/1/yes) to hard-block outbound requests to SSRF-risk targets even
+ * when no whitelist is configured: loopback, private, link-local and
+ * unique-local IP ranges, the unspecified address, and known local/metadata
+ * hostnames (localhost, metadata.google.internal). This also blocks
+ * DNS-rebinding — a public hostname that resolves to a private address is
+ * rejected. Explicit SERVER_REQUEST_WHITELIST entries still take precedence,
+ * so an operator can allow a specific internal host while blocking the rest.
+ * This is strongly recommended in production and is off by default to preserve
+ * backward compatibility for installations that call internal services.
+ *
  * Note: only http and https URL schemes are ever accepted, regardless of the
  * whitelist configuration.
  */
@@ -151,6 +162,18 @@ function hasServerRequestWhitelist(): boolean {
   return Boolean(whitelist && whitelist.trim());
 }
 
+function isBlockPrivateEnabled(): boolean {
+  const value = (process.env.SERVER_REQUEST_BLOCK_PRIVATE || '').trim().toLowerCase();
+  return value === 'on' || value === 'true' || value === '1' || value === 'yes';
+}
+
+function createSsrfBlockedError(host: string, reason: string): Error {
+  return new Error(
+    `Outbound request to "${host}" is blocked (${reason}). ` +
+      `SERVER_REQUEST_BLOCK_PRIVATE is enabled; add the host to SERVER_REQUEST_WHITELIST to allow it.`,
+  );
+}
+
 async function resolveHostAddresses(host: string): Promise<LookupAddress[]> {
   try {
     return await Promise.race([
@@ -164,7 +187,14 @@ async function resolveHostAddresses(host: string): Promise<LookupAddress[]> {
   }
 }
 
-async function warnIfResolvedSsrfRiskTarget(url?: string): Promise<void> {
+/**
+ * Detect DNS-rebinding style SSRF: a public-looking hostname that resolves to
+ * a private/loopback/metadata address. When block mode is on this throws;
+ * otherwise it warns (preserving legacy behaviour). Skipped when a whitelist
+ * is configured (the whitelist already gates the host) or the host is a
+ * literal IP (already handled by checkUrlAgainstWhitelist).
+ */
+async function guardResolvedSsrfRiskTarget(url?: string): Promise<void> {
   if (!url || !url.includes('://') || hasServerRequestWhitelist()) return;
 
   let parsed: URL;
@@ -183,6 +213,9 @@ async function warnIfResolvedSsrfRiskTarget(url?: string): Promise<void> {
   for (const address of addresses) {
     const reason = getSsrfRiskReason(address.address);
     if (reason) {
+      if (isBlockPrivateEnabled()) {
+        throw createSsrfBlockedError(host, `resolves to ${address.address} (${reason})`);
+      }
       warnSsrfRiskTarget(host, `resolves to ${address.address} (${reason})`, `${host}:resolved-risk`);
       return;
     }
@@ -223,19 +256,27 @@ export function checkUrlAgainstWhitelist(url?: string): void {
 
   const host = getNormalizedHost(parsed);
   const whitelist = process.env.SERVER_REQUEST_WHITELIST;
-  if (!whitelist || !whitelist.trim()) {
-    warnIfSsrfRiskTarget(host);
-    return;
-  }
+  const entries =
+    whitelist && whitelist.trim()
+      ? whitelist
+          .split(',')
+          .map((e) => e.trim())
+          .filter(Boolean)
+      : [];
 
-  const entries = whitelist
-    .split(',')
-    .map((e) => e.trim())
-    .filter(Boolean);
-  if (entries.length === 0) return;
-
+  // Explicit allowlist entries always take precedence, so an operator can
+  // permit a specific internal host even when block mode is on.
   for (const entry of entries) {
     if (matchesEntry(host, entry)) return;
+  }
+
+  if (entries.length === 0) {
+    const reason = getSsrfRiskReason(host);
+    if (reason && isBlockPrivateEnabled()) {
+      throw createSsrfBlockedError(host, reason);
+    }
+    warnIfSsrfRiskTarget(host);
+    return;
   }
 
   throw new Error(
@@ -255,7 +296,7 @@ export async function serverRequest<T = any>(config: AxiosRequestConfig): Promis
   // Check config.url (before any baseURL combination) so that relative paths
   // pointing to the same server are not subject to the whitelist.
   checkUrlAgainstWhitelist(config.url);
-  await warnIfResolvedSsrfRiskTarget(config.url);
+  await guardResolvedSsrfRiskTarget(config.url);
   return axios.request<T>({
     ...config,
     // Axios request interceptors do not run again for redirects. In Node.js,

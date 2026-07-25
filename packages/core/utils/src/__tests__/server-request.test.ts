@@ -282,3 +282,84 @@ describe('serverRequest SSRF risk warnings', () => {
     }
   });
 });
+
+describe('SERVER_REQUEST_BLOCK_PRIVATE (default-deny mode)', () => {
+  const WHITELIST_KEY = 'SERVER_REQUEST_WHITELIST';
+  const BLOCK_KEY = 'SERVER_REQUEST_BLOCK_PRIVATE';
+  let originalWhitelist: string | undefined;
+  let originalBlock: string | undefined;
+
+  beforeEach(() => {
+    originalWhitelist = process.env[WHITELIST_KEY];
+    originalBlock = process.env[BLOCK_KEY];
+    delete process.env[WHITELIST_KEY];
+    process.env[BLOCK_KEY] = 'on';
+    vi.mocked(axios.request).mockClear();
+    vi.mocked(lookup).mockReset();
+  });
+
+  afterEach(() => {
+    const restore = (key: string, value: string | undefined) => {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    };
+    restore(WHITELIST_KEY, originalWhitelist);
+    restore(BLOCK_KEY, originalBlock);
+  });
+
+  it('blocks the AWS metadata endpoint with no whitelist', () => {
+    expect(() => checkUrlAgainstWhitelist('http://169.254.169.254/latest/meta-data/')).toThrow(/blocked/i);
+  });
+
+  it('blocks loopback and private literal IPs with no whitelist', () => {
+    expect(() => checkUrlAgainstWhitelist('http://127.0.0.1:8080/admin')).toThrow(/blocked/i);
+    expect(() => checkUrlAgainstWhitelist('http://10.1.2.3/internal')).toThrow(/blocked/i);
+    expect(() => checkUrlAgainstWhitelist('http://[::1]/admin')).toThrow(/blocked/i);
+  });
+
+  it('blocks known local/metadata hostnames', () => {
+    expect(() => checkUrlAgainstWhitelist('http://localhost/admin')).toThrow(/blocked/i);
+    expect(() => checkUrlAgainstWhitelist('http://metadata.google.internal/computeMetadata/')).toThrow(/blocked/i);
+  });
+
+  it('still allows public targets', () => {
+    expect(() => checkUrlAgainstWhitelist('https://api.example.com/v1')).not.toThrow();
+  });
+
+  it('whitelist entries take precedence over block mode', () => {
+    process.env[WHITELIST_KEY] = '10.0.0.0/8';
+    expect(() => checkUrlAgainstWhitelist('http://10.1.2.3/internal')).not.toThrow();
+    // A private host outside the allowed range is still blocked by the whitelist.
+    expect(() => checkUrlAgainstWhitelist('http://192.168.1.1/internal')).toThrow(/blocked/i);
+  });
+
+  it('is off by default: only warns, does not block', () => {
+    delete process.env[BLOCK_KEY];
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      // A private IP unique to this test so the module-level warn-once cache
+      // (shared across tests in this file) does not suppress the warning.
+      expect(() => checkUrlAgainstWhitelist('http://172.29.44.77/internal')).not.toThrow();
+      expect(warnSpy).toHaveBeenCalled();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('blocks DNS-rebinding: a public host resolving to a private address', async () => {
+    vi.mocked(lookup).mockResolvedValue([{ address: '127.0.0.1', family: 4 }]);
+    await expect(serverRequest({ url: 'http://internal.example.com/api', method: 'GET' })).rejects.toThrow(/blocked/i);
+    expect(axios.request).not.toHaveBeenCalled();
+  });
+
+  it('allows a public host resolving to a public address', async () => {
+    vi.mocked(lookup).mockResolvedValue([{ address: '93.184.216.34', family: 4 }]);
+    await expect(serverRequest({ url: 'http://public.example.com/api', method: 'GET' })).resolves.toMatchObject({
+      status: 200,
+    });
+    expect(axios.request).toHaveBeenCalledTimes(1);
+  });
+});

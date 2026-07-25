@@ -5,14 +5,20 @@ rest are scheduled in `05-implementation-backlog.md`.
 
 ## P0 — must fix before any production exposure
 
-1. **No login rate limiting / account lockout.** Credential stuffing and
-   password guessing are unthrottled. Fix: rate-limit middleware on auth
-   endpoints + configurable lockout policy in `plugin-auth`.
-2. **SSRF-by-default in workflow HTTP node.** `SERVER_REQUEST_WHITELIST` unset
-   allows workflow authors to reach internal networks/cloud metadata. Fix:
-   deny private ranges by default with explicit allowlist opt-in; pin
-   redirects. (Phase 1 added prominent env documentation; enforcement change
-   is Phase 2.)
+1. **No login rate limiting / account lockout.** **RESOLVED.** `plugin-auth`
+   now throttles failed sign-ins per account and per client IP and locks out
+   brute-force attempts (HTTP 429 + Retry-After), backed by a cache counter
+   that shares state across instances when Redis is configured. Env-tunable
+   via `AUTH_SIGNIN_*`; 9 tests.
+2. **SSRF-by-default in workflow HTTP node.** **MITIGATED.** The shared
+   `serverRequest` utility (used by the workflow HTTP node) already validated
+   schemes, honored `SERVER_REQUEST_WHITELIST`, checked every redirect hop and
+   warned on private/metadata targets. Added `SERVER_REQUEST_BLOCK_PRIVATE`
+   opt-in default-deny mode that hard-blocks loopback/private/link-local/
+   metadata targets and DNS-rebinding (public host → private address) without
+   requiring a full allowlist; whitelist entries still take precedence. Off by
+   default for backward compatibility, strongly recommended in production; 11
+   tests. Remaining: consider flipping the default to on in a future major.
 3. **Multi-tenancy demo plugin must not be used as a tenancy boundary.**
    `plugin-multi-app-manager` states this itself. Any multi-tenant offering
    before the Phase 2 tenancy model ships is unsafe.
