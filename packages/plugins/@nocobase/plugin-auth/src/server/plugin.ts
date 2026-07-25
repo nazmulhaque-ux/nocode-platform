@@ -17,6 +17,7 @@ import authActions from './actions/auth';
 import authenticatorsActions from './actions/authenticators';
 import { BasicAuth } from './basic-auth';
 import { AuthModel } from './model/authenticator';
+import { SignInRateLimiter, signInRateLimiterConfigFromEnv } from './sign-in-rate-limiter';
 import { Storer } from './storer';
 import { TokenBlacklistService } from './token-blacklist';
 import { TokenController } from './token-controller';
@@ -24,6 +25,7 @@ import { TokenController } from './token-controller';
 export class PluginAuthServer extends Plugin {
   cache: Cache;
   storer: Storer;
+  signInRateLimiter: SignInRateLimiter;
 
   afterAdd() {
     this.app.on('afterLoad', async () => {
@@ -111,6 +113,46 @@ export class PluginAuthServer extends Plugin {
         };
       },
     });
+    // Throttle failed sign-ins (per account and per client IP) and lock out
+    // brute-force attempts. Counters use the cache default store, so state is
+    // shared across instances when Redis is configured.
+    const signInCounter = await this.app.cacheManager.createCounter(
+      { name: 'auth-signin-limiter', prefix: 'auth-signin' },
+      this.app.lockManager,
+    );
+    this.signInRateLimiter = new SignInRateLimiter(signInCounter, signInRateLimiterConfigFromEnv(), this.app.log);
+    this.app.resourcer.use(
+      async (ctx, next) => {
+        const { resourceName, actionName } = ctx.action;
+        if (resourceName !== 'auth' || actionName !== 'signIn' || !this.signInRateLimiter.enabled) {
+          return next();
+        }
+        const values = ctx.action.params?.values || {};
+        const account = String(values.account || values.email || '')
+          .trim()
+          .toLowerCase();
+        const ip = ctx.request?.ip || '';
+        const verdict = await this.signInRateLimiter.check(account, ip);
+        if (verdict.limited) {
+          // Koa clears response headers set before a thrown error; headers
+          // attached to the error itself are re-applied by its error handler.
+          ctx.throw(429, ctx.t('Too many failed sign-in attempts, please try again later', { ns: namespace }), {
+            headers: verdict.retryAfterSeconds ? { 'Retry-After': String(verdict.retryAfterSeconds) } : undefined,
+          });
+        }
+        try {
+          await next();
+        } catch (error) {
+          if (error?.status === 401) {
+            await this.signInRateLimiter.onFailure(account, ip);
+          }
+          throw error;
+        }
+        await this.signInRateLimiter.onSuccess(account);
+      },
+      { group: 'signInRateLimit', before: 'acl' },
+    );
+
     // Register actions
     Object.entries(authActions).forEach(
       ([action, handler]) => this.app.resourceManager.getResource('auth')?.addAction(action, handler),
