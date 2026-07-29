@@ -1,0 +1,23 @@
+{
+  "name": "nocode-platform",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/nocode-platform",
+  "forwardPorts": [13000],
+  "portsAttributes": {
+    "13000": {
+      "label": "NocoBase app",
+      "onAutoForward": "openBrowserOnce"
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+    }
+  },
+  "remoteUser": "node",
+  "postCreateCommand": "bash .devcontainer/post-create.sh"
+}

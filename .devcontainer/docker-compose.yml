@@ -1,0 +1,38 @@
+# Dev container topology for GitHub Codespaces / VS Code Dev Containers.
+# The `app` service is where you develop; `postgres` is the database.
+# This is a DEVELOPMENT setup — not the production topology (see docker/).
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/javascript-node:22-bookworm
+    volumes:
+      - ..:/workspaces/nocode-platform:cached
+    command: sleep infinity
+    environment:
+      DB_DIALECT: postgres
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: nocobase
+      DB_USER: nocobase
+      DB_PASSWORD: nocobase
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16.13
+    restart: unless-stopped
+    command: postgres -c wal_level=logical
+    environment:
+      POSTGRES_DB: nocobase
+      POSTGRES_USER: nocobase
+      POSTGRES_PASSWORD: nocobase
+    volumes:
+      - nocobase-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nocobase -d nocobase"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  nocobase-db:
